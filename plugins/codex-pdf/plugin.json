@@ -1,0 +1,36 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codex-pdf",
+  "version": "0.6.1",
+  "description": "在 Codex 中阅读项目里的 PDF，给文字和图片做批注，在本地保存 Markdown 笔记。",
+  "author": {
+    "name": "Codex PDF"
+  },
+  "keywords": [
+    "PDF",
+    "Markdown",
+    "annotations"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Codex PDF",
+        "shortDescription": "论文阅读、写作提问和图文随手记",
+        "longDescription": "选中文字提问时，自动附上标出原句的整页截图。也可以框选图片提问，粘贴截图到 Markdown 随手记。每份 PDF 都能切换阅读和写作模式，同路径重新编译时保留写作模式和随手记。",
+        "developerName": "Codex PDF",
+        "category": "Education & Research",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "用 Codex PDF 打开当前目录的论文",
+          "查看当前 PDF 的页边笔记"
+        ],
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg"
+      }
+    }
+  }
+}

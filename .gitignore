@@ -1,0 +1,15 @@
+node_modules/
+/desktop/codex-pdf/
+.DS_Store
+*.log
+.codex-pdf/
+*.pdf
+*.pdfnotes.md
+*.notes.md
+Lopez-*.md
+/test-results/
+/artifacts/
+*.tmp
+.env*
+!.env.example
+

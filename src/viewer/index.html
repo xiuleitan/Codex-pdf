@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Codex PDF</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <div id="paper-studio" lang="zh-CN" aria-label="Codex PDF 阅读器">
+      <div class="desk no-tree closed" data-mode="single">
+        <main class="reader" id="pdf-view" aria-label="PDF 阅读器">
+          <div class="bar file-head">
+            <span class="file-icon"><i data-lucide="file-text"></i></span>
+            <span class="name" data-tooltip="PDF 阅读器">PDF 阅读器</span>
+            <button
+              class="icon close-file"
+              data-action="close"
+              aria-label="关闭文档"
+              data-tooltip="关闭文档"
+            >
+              <i data-lucide="x"></i>
+            </button>
+            <div class="spacer"></div>
+            <label class="workflow-picker" title="记住这份 PDF 的模式">
+              <i data-lucide="book-open" class="read-symbol"></i>
+              <i data-lucide="pencil" class="write-symbol"></i>
+              <span>阅读模式</span>
+              <i data-lucide="chevron-down"></i>
+              <select aria-label="文档模式">
+                <option value="reading">阅读模式</option>
+                <option value="writing">写作模式</option>
+              </select>
+            </label>
+            <button class="icon" data-action="refresh-pdf" aria-label="重新加载 PDF">
+              <i data-lucide="refresh-cw"></i>
+            </button>
+            <button class="icon" data-action="find" aria-label="在文档中搜索">
+              <i data-lucide="search"></i>
+            </button>
+            <button class="icon" data-action="export" aria-label="导出带批注的 PDF 副本">
+              <i data-lucide="download"></i>
+            </button>
+            <button class="icon focus" data-action="focus" aria-label="专注阅读" data-tooltip="专注阅读">
+              <i data-lucide="maximize-2"></i>
+            </button>
+            <button
+              class="icon restore-notes"
+              data-action="notes"
+              aria-label="展开 Markdown 笔记"
+              data-tooltip="展开 Markdown 笔记"
+            >
+              <i data-lucide="notebook-pen"></i>
+            </button>
+            <button
+              class="tree-switch"
+              data-action="tree"
+              aria-label="展开目录和大纲"
+              aria-pressed="false"
+              data-tooltip="展开目录和大纲"
+            >
+              <i data-lucide="panel-right"></i>
+              <span>目录</span>
+            </button>
+          </div>
+          <div class="tools">
+            <div class="modes" role="group" aria-label="页面布局">
+              <button data-mode="single" aria-pressed="true">
+                <i data-lucide="file"></i>
+                单页
+              </button>
+              <button data-mode="double" aria-pressed="false">
+                <i data-lucide="book-open"></i>
+                双页
+              </button>
+            </div>
+            <div class="marks" role="group" aria-label="批注工具">
+              <button
+                class="icon"
+                data-mark="select"
+                data-tooltip="选中文字后挑选颜色"
+                aria-label="选择文字"
+                aria-pressed="true"
+              >
+                <i data-lucide="text-cursor"></i>
+              </button>
+              <button
+                class="icon"
+                data-mark="text"
+                data-tooltip="点击页面写文字，也可双击空白处"
+                aria-label="在 PDF 上写文字"
+                aria-pressed="false"
+              >
+                <i data-lucide="type"></i>
+              </button>
+              <button
+                class="text-ink"
+                data-action="text-ink"
+                aria-label="默认文字颜色"
+                aria-expanded="false"
+                aria-controls="ink-options"
+                data-tooltip="新文字的默认颜色"
+              >
+                <span class="ink-chip"></span>
+                <i data-lucide="chevron-down"></i>
+              </button>
+              <button
+                class="icon"
+                data-mark="region"
+                data-tooltip="框选后可调整范围、画线和提问"
+                aria-label="框选区域提问"
+                aria-pressed="false"
+              >
+                <i data-lucide="scan"></i>
+              </button>
+              <button
+                class="icon"
+                data-action="undo"
+                data-tooltip="撤销标记"
+                aria-label="撤销标记"
+                disabled
+              >
+                <i data-lucide="undo-2"></i>
+              </button>
+            </div>
+          </div>
+          <div class="paper-area" aria-label="论文页面" tabindex="0">
+            <div class="spread"></div>
+            <template id="paper-page">
+              <div class="leaf">
+                <div class="page-margin margin-left" data-side="left" aria-label="左侧留白"></div>
+                <div class="page-margin margin-right" data-side="right" aria-label="右侧留白"></div>
+                <canvas class="pdf"></canvas>
+                <div class="layer"></div>
+                <div class="words textLayer"></div>
+                <div class="labels"></div>
+              </div>
+            </template>
+          </div>
+          <div class="bottom">
+            <div class="pager">
+              <button class="icon" data-action="prev" aria-label="上一页" data-tooltip="向前翻页">
+                <i data-lucide="chevron-left"></i>
+              </button>
+              <span class="page-menu">
+                <span class="counter" aria-live="polite">—</span>
+                <select aria-label="跳转到指定页"></select>
+              </span>
+              <button class="icon" data-action="next" aria-label="下一页" data-tooltip="向后翻页">
+                <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+            <label class="margin-control" title="调整每侧留白的宽度，按原页宽度计算">
+              <span>留白</span>
+              <span class="margin-value"></span>
+              <i data-lucide="chevron-down"></i>
+              <select aria-label="左右留白宽度"></select>
+            </label>
+            <div class="zoom">
+              <button class="icon" data-action="minus" aria-label="缩小" data-tooltip="缩小">
+                <i data-lucide="minus"></i>
+              </button>
+              <button class="scale" data-action="fit" data-tooltip="适合宽度">适宽</button>
+              <button class="icon" data-action="plus" aria-label="放大" data-tooltip="放大">
+                <i data-lucide="plus"></i>
+              </button>
+            </div>
+          </div>
+          <div class="find-box" hidden>
+            <input placeholder="在文档中搜索" aria-label="在文档中搜索" maxlength="160" />
+            <span class="matches"></span>
+            <button class="icon" data-action="find-prev" aria-label="上一处">
+              <i data-lucide="chevron-up"></i>
+            </button>
+            <button class="icon" data-action="find-next" aria-label="下一处">
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <button class="icon" data-action="find-close" aria-label="退出搜索">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <section class="empty" aria-label="选择 PDF">
+            <div class="library-home">
+              <div class="picker-header">
+                <h2>选择 PDF</h2>
+                <button data-action="pick-local" class="choose-local" hidden>
+                  <i data-lucide="folder-open"></i>
+                  选择本机 PDF…
+                </button>
+              </div>
+              <div class="picker-path" hidden>
+                <button class="icon" data-action="up" aria-label="返回上一级">
+                  <i data-lucide="chevron-left"></i>
+                </button>
+                <i data-lucide="folder"></i>
+                <span class="picker-dir"></span>
+                <button class="icon" data-action="rescan" aria-label="刷新 PDF 列表">
+                  <i data-lucide="refresh-cw"></i>
+                </button>
+              </div>
+              <p class="picker-message" role="status">正在查找当前目录的 PDF…</p>
+              <div class="picker-pdfs" aria-label="PDF 文件"></div>
+              <details class="picker-folders" hidden>
+                <summary>子文件夹</summary>
+                <div class="picker-dirs"></div>
+              </details>
+              <details class="manual-path" hidden>
+                <summary>手动输入路径</summary>
+                <div class="location">
+                  <input
+                    type="text"
+                    aria-label="本地 PDF 或目录的绝对路径"
+                    placeholder="PDF 或文件夹的绝对路径"
+                  />
+                  <button data-action="choose">打开</button>
+                </div>
+              </details>
+            </div>
+          </section>
+        </main>
+        <button
+          class="grip"
+          type="button"
+          role="separator"
+          data-handle="notes"
+          aria-controls="pdf-view"
+          aria-orientation="vertical"
+          aria-label="调整 PDF 和笔记宽度"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="70"
+          data-tooltip="左右拖动调整宽度，双击平分"
+        ></button>
+        <aside class="notes" aria-label="Markdown 阅读笔记">
+          <div class="bar">
+            <i data-lucide="notebook-pen"></i>
+            <strong data-tooltip="笔记">阅读笔记.md</strong>
+            <div class="spacer"></div>
+            <button class="icon" data-action="notes" aria-label="收起笔记" data-tooltip="收起笔记">
+              <i data-lucide="panel-right-close"></i>
+            </button>
+          </div>
+          <div class="note-tools">
+            <button class="icon" data-format="heading" aria-label="小标题" data-tooltip="小标题">
+              <i data-lucide="heading-2"></i>
+            </button>
+            <button class="icon" data-format="bold" aria-label="加粗" data-tooltip="加粗">
+              <i data-lucide="bold"></i>
+            </button>
+            <button class="icon" data-format="italic" aria-label="斜体" data-tooltip="斜体">
+              <i data-lucide="italic"></i>
+            </button>
+            <button class="icon" data-format="list" aria-label="列表" data-tooltip="列表">
+              <i data-lucide="list"></i>
+            </button>
+            <button class="icon" data-format="code" aria-label="行内代码" data-tooltip="行内代码">
+              <i data-lucide="code"></i>
+            </button>
+            <div class="spacer"></div>
+            <span class="live-indicator">实时渲染</span>
+          </div>
+          <div class="note-scroll">
+            <section class="free-block">
+              <div class="note-title journal-title">
+                <span>随手记</span>
+                <button
+                  data-action="picture"
+                  class="icon"
+                  aria-label="插入图片"
+                  data-tooltip="插入图片，也可以直接粘贴截图"
+                >
+                  <i data-lucide="image-plus"></i>
+                </button>
+                <input
+                  type="file"
+                  class="picture-file"
+                  hidden
+                  multiple
+                  accept="image/png,image/jpeg,image/webp"
+                  aria-label="选择本地图片"
+                />
+              </div>
+              <div
+                class="free live-md"
+                role="textbox"
+                contenteditable="plaintext-only"
+                aria-multiline="true"
+                spellcheck="false"
+                aria-label="Markdown 随手记"
+                data-placeholder="写下想法，或粘贴截图…"
+              ></div>
+            </section>
+            <section class="linked-block">
+              <div class="note-title">
+                <span>PDF 页边笔记</span>
+                <span class="note-count">按页码排列</span>
+              </div>
+              <div class="linked-list"></div>
+              <p class="no-memos" hidden>双击 PDF 空白处写字，文字会同步到这里。</p>
+            </section>
+          </div>
+          <div class="note-footer">
+            <i data-lucide="check"></i>
+            <span class="sync" role="status">本地笔记</span>
+            <div class="spacer"></div>
+            <button class="icon" data-action="check" aria-label="刷新本机笔记">
+              <i data-lucide="refresh-cw"></i>
+            </button>
+          </div>
+        </aside>
+        <dialog class="picture-viewer" aria-label="随手记截图">
+          <div class="picture-head">
+            <strong>随手记截图</strong>
+            <div class="spacer"></div>
+            <button type="button" data-action="remove-picture">从笔记移除</button>
+            <button type="button" class="icon" data-action="close-picture" aria-label="关闭大图">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <img alt="随手记截图" />
+        </dialog>
+        <aside class="files" aria-label="当前目录与文档大纲">
+          <button
+            class="grip"
+            data-handle="files"
+            aria-label="调整目录宽度，可用左右方向键"
+            data-tooltip="拖动调整目录宽度"
+          ></button>
+          <div class="bar">
+            <strong>当前目录</strong>
+            <button class="icon" data-action="refresh" aria-label="刷新目录">
+              <i data-lucide="refresh-cw"></i>
+            </button>
+            <div class="spacer"></div>
+            <button
+              class="icon"
+              data-action="tree"
+              aria-label="收起目录和大纲"
+              data-tooltip="收起目录和大纲"
+            >
+              <i data-lucide="panel-right-close"></i>
+            </button>
+          </div>
+          <div class="file-list">
+            <div id="ps-docs"></div>
+          </div>
+          <div class="outline">
+            <button
+              class="outline-toggle"
+              data-action="outline"
+              aria-expanded="true"
+              aria-controls="ps-links"
+            >
+              <i data-lucide="list-tree"></i>
+              <strong>文档大纲</strong>
+              <div class="spacer"></div>
+              <i class="arrow" data-lucide="chevron-down"></i>
+            </button>
+            <nav id="ps-links" aria-label="文档大纲"></nav>
+          </div>
+        </aside>
+        <div id="ink-options" role="group" aria-label="设置默认文字颜色" hidden>
+          <strong>默认文字颜色</strong>
+          <div class="ink-presets"></div>
+          <label>
+            自定义颜色
+            <input type="color" aria-label="自定义默认颜色" value="#255dad" />
+          </label>
+        </div>
+        <div class="memo-tools" role="group" aria-label="调整文字批注" hidden>
+          <button class="icon" data-note="edit" aria-label="编辑文字">
+            <i data-lucide="pencil"></i>
+          </button>
+          <button class="icon" data-note="smaller" aria-label="缩小文字">
+            <i data-lucide="minus"></i>
+          </button>
+          <button data-note="reset" aria-label="恢复原字号" class="memo-percent">100%</button>
+          <button class="icon" data-note="larger" aria-label="放大文字">
+            <i data-lucide="plus"></i>
+          </button>
+          <label title="当前文字颜色"><input type="color" aria-label="当前文字颜色" /></label>
+          <button class="icon" data-note="remove" aria-label="删除文字">
+            <i data-lucide="trash-2"></i>
+          </button>
+        </div>
+        <div class="notice" role="status" hidden></div>
+        <div class="problem" role="alert" hidden>
+          <span></span>
+          <button data-action="backup">下载笔记备份</button>
+          <button data-action="retry">重试</button>
+          <button data-action="reload">重新载入</button>
+        </div>
+        <div class="capture-tools" role="group" aria-label="截图标注" hidden>
+          <button
+            data-pen="move"
+            aria-pressed="true"
+            aria-label="移动选框"
+            data-tooltip="拖动选框内部移动"
+          >
+            <i data-lucide="move"></i>
+          </button>
+          <button data-pen="draw" aria-pressed="false" aria-label="画笔" data-tooltip="自由画线">
+            <i data-lucide="pencil"></i>
+          </button>
+          <button data-pen="line" aria-pressed="false" aria-label="直线" data-tooltip="画直线">
+            <i data-lucide="slash"></i>
+          </button>
+          <button data-action="ink" aria-label="更换画笔颜色" data-tooltip="切换画笔颜色">
+            <span></span>
+          </button>
+          <button data-action="step-back" aria-label="撤销上一笔" data-tooltip="撤销上一笔">
+            <i data-lucide="undo-2"></i>
+          </button>
+          <button data-action="discard" aria-label="取消框选" data-tooltip="取消框选">
+            <i data-lucide="x"></i>
+          </button>
+          <button class="to-chat" data-action="to-chat" data-tooltip="将标注截图加入当前对话草稿">
+            发送到 Codex
+            <i data-lucide="arrow-up-right"></i>
+          </button>
+        </div>
+        <div class="palette" role="group" aria-label="选中文字的批注工具" hidden>
+          <div class="colors"></div>
+          <div class="palette-row">
+            <button data-style="highlight" aria-pressed="true">
+              <i data-lucide="highlighter"></i>
+              高亮
+            </button>
+            <button data-style="line" aria-pressed="false">
+              <i data-lucide="underline"></i>
+              下划线
+            </button>
+            <button data-action="ask" data-tooltip="附上选中的原文、页码和标黄的整页截图">
+              问 Codex
+            </button>
+            <button
+              class="erase"
+              data-action="erase"
+              aria-label="删除该标记"
+              data-tooltip="删除标记"
+              hidden
+            >
+              <i data-lucide="trash-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="application/gzip" id="worker">
+      WORKER_BYTES
+    </script>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>

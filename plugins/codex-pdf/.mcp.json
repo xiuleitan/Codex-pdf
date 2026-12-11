@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "codex-pdf": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/dist/server.cjs"
+      ]
+    }
+  }
+}
